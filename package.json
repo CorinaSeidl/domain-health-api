@@ -16,7 +16,8 @@
     "check-rule-coverage": "tsx scripts/check-rule-coverage.ts",
     "issue-key": "tsx scripts/issue-key.ts",
     "usage-report": "tsx scripts/usage-report.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "demo": "node --import tsx scripts/demo.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

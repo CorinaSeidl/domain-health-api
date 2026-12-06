@@ -10,12 +10,28 @@ Structured SPF, DMARC and MX diagnostics for a domain, from public DNS, as JSON.
 
 It makes DNS queries only. It never makes HTTP requests to the domain you ask about.
 
-> The host below is a placeholder. Replace `REPLACE_WITH_DEPLOYED_HOST` with the real host once the API is deployed.
+## Run the offline demo
 
-## Quick start
+With Node.js 22, install the dependencies and run:
 
 ```sh
-curl -s "https://REPLACE_WITH_DEPLOYED_HOST/v1/domain/check?domain=example.com" \
+npm ci
+npm run demo
+```
+
+The demo calls the same HTTP handler used by the API. It uses an in-process fixture key, DNS resolver, and memory store. The demo itself makes no network calls and needs no accounts or credentials.
+
+- **Healthy:** SPF, DMARC, and MX diagnostics are available.
+- **DMARC timeout:** The resolver simulates a DMARC lookup timeout. The response still includes the SPF and MX diagnostics.
+
+The [HTTP handler](src/http/handler.ts) validates requests and applies authentication and rate limits. It then calls the [diagnostic engine](src/core/check.ts), which uses an injected resolver. The [Vercel adapter](src/http/vercel.ts) supplies the production dependencies. The [OpenAPI contract](spec/openapi.yaml) describes the response.
+
+## Call a deployed instance
+
+Set `DH_API_HOST` to your deployment origin (including `https://`) and set `DH_API_KEY` before running this command.
+
+```sh
+curl -s "${DH_API_HOST}/v1/domain/check?domain=example.com" \
   -H "Authorization: Bearer $DH_API_KEY"
 ```
 
@@ -24,7 +40,7 @@ curl -s "https://REPLACE_WITH_DEPLOYED_HOST/v1/domain/check?domain=example.com" 
 Open the landing page (`GET /`) and click **Get a key**, or ask for one from a terminal:
 
 ```sh
-curl -s -X POST "https://REPLACE_WITH_DEPLOYED_HOST/v1/keys"
+curl -s -X POST "${DH_API_HOST}/v1/keys"
 ```
 
 The reply is `201` with `api_key`, `key_id` and your `limits`. **The key is shown once and cannot be recovered**, so save it; if you lose it, request a new one. Each network address can ask for 5 keys per hour (`429 rate_limited`).
