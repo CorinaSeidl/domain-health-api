@@ -196,11 +196,9 @@ describe("README", () => {
     expect(schemaValidator("DomainCheckResult")(JSON.parse(block!))).toBeNull();
   });
 
-  it("curl example targets the placeholder host, the check path and the bearer header", () => {
+  it("curl example uses the configured host, the check path and the bearer header", () => {
     const curl = /```sh\n(curl[\s\S]*?)```/.exec(readme)?.[1] ?? "";
-    expect(curl).toContain(
-      "https://REPLACE_WITH_DEPLOYED_HOST/v1/domain/check?domain=example.com",
-    );
+    expect(curl).toContain("${DH_API_HOST}/v1/domain/check?domain=example.com");
     expect(curl).toContain('-H "Authorization: Bearer $DH_API_KEY"');
     expect(curl).not.toMatch(/api_key=|[?&]key=/);
   });
